@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>个人性格特质问卷（校招版）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f4f2;color:#333;padding-bottom:80px}
+.header{background:linear-gradient(135deg,#6b1020,#8b1a2b);color:white;padding:20px 16px;position:sticky;top:0;z-index:10}
+.header h1{font-size:20px;margin-bottom:4px}
+.header .info{font-size:12px;opacity:.85}
+.header .timer{font-size:13px;margin-top:6px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:10px;display:inline-block}
+.form-area{padding:16px;max-width:600px;margin:0 auto}
+.q-item{background:white;border-radius:10px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.q-num{display:inline-block;background:#8b1a2b;color:white;width:24px;height:24px;border-radius:12px;text-align:center;line-height:24px;font-size:12px;margin-right:8px;flex-shrink:0}
+.q-text{font-size:15px;line-height:1.5}
+.q-opts{display:flex;gap:8px;margin-top:10px}
+.q-opts label{flex:1;text-align:center;padding:8px 0;border:1.5px solid #ddd;border-radius:8px;font-size:14px;cursor:pointer;transition:all .15s}
+.q-opts label:has(input:checked){border-color:#8b1a2b;background:#fdf5f5;color:#8b1a2b;font-weight:bold}
+.q-opts input{display:none}
+.desc{background:white;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.04);font-size:13px;color:#666;line-height:1.8}
+.desc b{color:#8b1a2b}
+.personal{background:white;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.personal input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:15px;margin-top:6px}
+.personal label{font-size:14px;color:#555;display:block;margin-top:10px}
+.submit-bar{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px 16px;box-shadow:0 -2px 10px rgba(0,0,0,.06);text-align:center;max-width:600px;margin:0 auto}
+.submit-bar button{width:100%;padding:14px;background:#8b1a2b;color:white;border:none;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+.submit-bar button:disabled{background:#ccc}
+.progress{font-size:12px;color:#999;margin-bottom:6px}
+.result{display:none;background:#f6faf3;border-radius:10px;padding:20px;text-align:center;margin:20px 0}
+.result h2{color:#6b8e6b;margin-bottom:8px}
+.result .json-box{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;font-size:11px;word-break:break-all;text-align:left;max-height:200px;overflow:auto;margin:12px 0;font-family:monospace}
+.result .copy-btn{background:#8b1a2b;color:white;border:none;padding:10px 30px;border-radius:8px;font-size:15px;cursor:pointer;margin-top:8px}
+.result .copy-btn:active{opacity:.8}
+</style></head><body>
+
+<div class="header">
+    <h1>个人性格特质问卷（校招版）</h1>
+    <div class="info">1=完全不符合 2=不太符合 3=一般 4=比较符合 5=完全符合</div>
+    <div class="timer">⏱ 请在3分钟内凭第一反应完成，不要反复斟酌</div>
+</div>
+
+<div class="form-area">
+    <div class="desc">
+        <b>评分说明：</b>每题根据您的真实情况打分。答案没有对错，真实最重要。<br>
+        全部共35题，预计3分钟完成。
+    </div>
+    <div class="personal">
+        <label>您的姓名</label>
+        <input type="text" id="userName" placeholder="请输入姓名" required>
+        <label>应聘岗位（选填）</label>
+        <input type="text" id="userRole" placeholder="请输入岗位">
+    </div>
+    <div id="questions">
+        <div class="q-item" id="q1">
+            <span class="q-num">1</span>
+            <span class="q-text">在聚会或社交场合中，我通常是活跃气氛的那个人</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q1" value="1" required>1</label>
+                <label><input type="radio" name="q1" value="2">2</label>
+                <label><input type="radio" name="q1" value="3">3</label>
+                <label><input type="radio" name="q1" value="4">4</label>
+                <label><input type="radio" name="q1" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q2">
+            <span class="q-num">2</span>
+            <span class="q-text">面对选择时，我能快速做出决定并推动执行</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q2" value="1" required>1</label>
+                <label><input type="radio" name="q2" value="2">2</label>
+                <label><input type="radio" name="q2" value="3">3</label>
+                <label><input type="radio" name="q2" value="4">4</label>
+                <label><input type="radio" name="q2" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q3">
+            <span class="q-num">3</span>
+            <span class="q-text">我习惯独立负责一件事，不太需要别人督促</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q3" value="1" required>1</label>
+                <label><input type="radio" name="q3" value="2">2</label>
+                <label><input type="radio" name="q3" value="3">3</label>
+                <label><input type="radio" name="q3" value="4">4</label>
+                <label><input type="radio" name="q3" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q4">
+            <span class="q-num">4</span>
+            <span class="q-text">遇到问题时，我总能想出一些新点子或不同做法</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q4" value="1" required>1</label>
+                <label><input type="radio" name="q4" value="2">2</label>
+                <label><input type="radio" name="q4" value="3">3</label>
+                <label><input type="radio" name="q4" value="4">4</label>
+                <label><input type="radio" name="q4" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q5">
+            <span class="q-num">5</span>
+            <span class="q-text">在不熟悉的人群中，我倾向于先观察再融入</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q5" value="1" required>1</label>
+                <label><input type="radio" name="q5" value="2">2</label>
+                <label><input type="radio" name="q5" value="3">3</label>
+                <label><input type="radio" name="q5" value="4">4</label>
+                <label><input type="radio" name="q5" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q6">
+            <span class="q-num">6</span>
+            <span class="q-text">我比较在意别人对我的看法和评价</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q6" value="1" required>1</label>
+                <label><input type="radio" name="q6" value="2">2</label>
+                <label><input type="radio" name="q6" value="3">3</label>
+                <label><input type="radio" name="q6" value="4">4</label>
+                <label><input type="radio" name="q6" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q7">
+            <span class="q-num">7</span>
+            <span class="q-text">与人合作时，我注重关系的和谐而非争出对错</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q7" value="1" required>1</label>
+                <label><input type="radio" name="q7" value="2">2</label>
+                <label><input type="radio" name="q7" value="3">3</label>
+                <label><input type="radio" name="q7" value="4">4</label>
+                <label><input type="radio" name="q7" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q8">
+            <span class="q-num">8</span>
+            <span class="q-text">我能理解别人的难处，即使对方没有直接说出来</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q8" value="1" required>1</label>
+                <label><input type="radio" name="q8" value="2">2</label>
+                <label><input type="radio" name="q8" value="3">3</label>
+                <label><input type="radio" name="q8" value="4">4</label>
+                <label><input type="radio" name="q8" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q9">
+            <span class="q-num">9</span>
+            <span class="q-text">做事时我会反复检查核对，确保不出差错</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q9" value="1" required>1</label>
+                <label><input type="radio" name="q9" value="2">2</label>
+                <label><input type="radio" name="q9" value="3">3</label>
+                <label><input type="radio" name="q9" value="4">4</label>
+                <label><input type="radio" name="q9" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q10">
+            <span class="q-num">10</span>
+            <span class="q-text">我不怕承担有挑战甚至有点冒险的任务</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q10" value="1" required>1</label>
+                <label><input type="radio" name="q10" value="2">2</label>
+                <label><input type="radio" name="q10" value="3">3</label>
+                <label><input type="radio" name="q10" value="4">4</label>
+                <label><input type="radio" name="q10" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q11">
+            <span class="q-num">11</span>
+            <span class="q-text">遇到突发状况时，我能保持冷静、不慌乱</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q11" value="1" required>1</label>
+                <label><input type="radio" name="q11" value="2">2</label>
+                <label><input type="radio" name="q11" value="3">3</label>
+                <label><input type="radio" name="q11" value="4">4</label>
+                <label><input type="radio" name="q11" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q12">
+            <span class="q-num">12</span>
+            <span class="q-text">我关注细节，能发现别人容易忽略的小问题</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q12" value="1" required>1</label>
+                <label><input type="radio" name="q12" value="2">2</label>
+                <label><input type="radio" name="q12" value="3">3</label>
+                <label><input type="radio" name="q12" value="4">4</label>
+                <label><input type="radio" name="q12" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q13">
+            <span class="q-num">13</span>
+            <span class="q-text">我倾向于按既定的流程和规则办事</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q13" value="1" required>1</label>
+                <label><input type="radio" name="q13" value="2">2</label>
+                <label><input type="radio" name="q13" value="3">3</label>
+                <label><input type="radio" name="q13" value="4">4</label>
+                <label><input type="radio" name="q13" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q14">
+            <span class="q-num">14</span>
+            <span class="q-text">一旦开始做一件事，我愿意持续投入，不轻易半途而废</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q14" value="1" required>1</label>
+                <label><input type="radio" name="q14" value="2">2</label>
+                <label><input type="radio" name="q14" value="3">3</label>
+                <label><input type="radio" name="q14" value="4">4</label>
+                <label><input type="radio" name="q14" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q15">
+            <span class="q-num">15</span>
+            <span class="q-text">做重要决定前，我会收集足够的资料反复权衡</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q15" value="1" required>1</label>
+                <label><input type="radio" name="q15" value="2">2</label>
+                <label><input type="radio" name="q15" value="3">3</label>
+                <label><input type="radio" name="q15" value="4">4</label>
+                <label><input type="radio" name="q15" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q16">
+            <span class="q-num">16</span>
+            <span class="q-text">我对新事物充满好奇心，喜欢尝试不同的东西</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q16" value="1" required>1</label>
+                <label><input type="radio" name="q16" value="2">2</label>
+                <label><input type="radio" name="q16" value="3">3</label>
+                <label><input type="radio" name="q16" value="4">4</label>
+                <label><input type="radio" name="q16" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q17">
+            <span class="q-num">17</span>
+            <span class="q-text">我有想法时会主动表达，不太会憋在心里</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q17" value="1" required>1</label>
+                <label><input type="radio" name="q17" value="2">2</label>
+                <label><input type="radio" name="q17" value="3">3</label>
+                <label><input type="radio" name="q17" value="4">4</label>
+                <label><input type="radio" name="q17" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q18">
+            <span class="q-num">18</span>
+            <span class="q-text">在社交场合我比较放得开，不会觉得拘束</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q18" value="1" required>1</label>
+                <label><input type="radio" name="q18" value="2">2</label>
+                <label><input type="radio" name="q18" value="3">3</label>
+                <label><input type="radio" name="q18" value="4">4</label>
+                <label><input type="radio" name="q18" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q19">
+            <span class="q-num">19</span>
+            <span class="q-text">我在压力下容易感到焦虑或紧张</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q19" value="1" required>1</label>
+                <label><input type="radio" name="q19" value="2">2</label>
+                <label><input type="radio" name="q19" value="3">3</label>
+                <label><input type="radio" name="q19" value="4">4</label>
+                <label><input type="radio" name="q19" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q20">
+            <span class="q-num">20</span>
+            <span class="q-text">我善于协调各方资源，把不同的人和事串起来</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q20" value="1" required>1</label>
+                <label><input type="radio" name="q20" value="2">2</label>
+                <label><input type="radio" name="q20" value="3">3</label>
+                <label><input type="radio" name="q20" value="4">4</label>
+                <label><input type="radio" name="q20" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q21">
+            <span class="q-num">21</span>
+            <span class="q-text">环境变化时我能很快调整自己来适应</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q21" value="1" required>1</label>
+                <label><input type="radio" name="q21" value="2">2</label>
+                <label><input type="radio" name="q21" value="3">3</label>
+                <label><input type="radio" name="q21" value="4">4</label>
+                <label><input type="radio" name="q21" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q22">
+            <span class="q-num">22</span>
+            <span class="q-text">别人交代的事我会放在心上，不会让人失望</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q22" value="1" required>1</label>
+                <label><input type="radio" name="q22" value="2">2</label>
+                <label><input type="radio" name="q22" value="3">3</label>
+                <label><input type="radio" name="q22" value="4">4</label>
+                <label><input type="radio" name="q22" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q23">
+            <span class="q-num">23</span>
+            <span class="q-text">在团队中我倾向于配合大家的意见，不坚持己见</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q23" value="1" required>1</label>
+                <label><input type="radio" name="q23" value="2">2</label>
+                <label><input type="radio" name="q23" value="3">3</label>
+                <label><input type="radio" name="q23" value="4">4</label>
+                <label><input type="radio" name="q23" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q24">
+            <span class="q-num">24</span>
+            <span class="q-text">我做事注重效率和结果，不喜欢拖泥带水</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q24" value="1" required>1</label>
+                <label><input type="radio" name="q24" value="2">2</label>
+                <label><input type="radio" name="q24" value="3">3</label>
+                <label><input type="radio" name="q24" value="4">4</label>
+                <label><input type="radio" name="q24" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q25">
+            <span class="q-num">25</span>
+            <span class="q-text">即使忙了一整天，我的精力通常也能保持充沛</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q25" value="1" required>1</label>
+                <label><input type="radio" name="q25" value="2">2</label>
+                <label><input type="radio" name="q25" value="3">3</label>
+                <label><input type="radio" name="q25" value="4">4</label>
+                <label><input type="radio" name="q25" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q26">
+            <span class="q-num">26</span>
+            <span class="q-text">看到别人有困难，我会发自内心想帮一把</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q26" value="1" required>1</label>
+                <label><input type="radio" name="q26" value="2">2</label>
+                <label><input type="radio" name="q26" value="3">3</label>
+                <label><input type="radio" name="q26" value="4">4</label>
+                <label><input type="radio" name="q26" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q27">
+            <span class="q-num">27</span>
+            <span class="q-text">面对变化我能迅速做出反应和调整</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q27" value="1" required>1</label>
+                <label><input type="radio" name="q27" value="2">2</label>
+                <label><input type="radio" name="q27" value="3">3</label>
+                <label><input type="radio" name="q27" value="4">4</label>
+                <label><input type="radio" name="q27" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q28">
+            <span class="q-num">28</span>
+            <span class="q-text">遇到阻力时我有勇气坚持自己的判断</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q28" value="1" required>1</label>
+                <label><input type="radio" name="q28" value="2">2</label>
+                <label><input type="radio" name="q28" value="3">3</label>
+                <label><input type="radio" name="q28" value="4">4</label>
+                <label><input type="radio" name="q28" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q29">
+            <span class="q-num">29</span>
+            <span class="q-text">必要时我会强势推动，哪怕让人感到有压力</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q29" value="1" required>1</label>
+                <label><input type="radio" name="q29" value="2">2</label>
+                <label><input type="radio" name="q29" value="3">3</label>
+                <label><input type="radio" name="q29" value="4">4</label>
+                <label><input type="radio" name="q29" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q30">
+            <span class="q-num">30</span>
+            <span class="q-text">我对身边的人和事有比较高的标准和要求</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q30" value="1" required>1</label>
+                <label><input type="radio" name="q30" value="2">2</label>
+                <label><input type="radio" name="q30" value="3">3</label>
+                <label><input type="radio" name="q30" value="4">4</label>
+                <label><input type="radio" name="q30" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q31">
+            <span class="q-num">31</span>
+            <span class="q-text">我比较擅长让周围的人感到轻松愉快</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q31" value="1" required>1</label>
+                <label><input type="radio" name="q31" value="2">2</label>
+                <label><input type="radio" name="q31" value="3">3</label>
+                <label><input type="radio" name="q31" value="4">4</label>
+                <label><input type="radio" name="q31" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q32">
+            <span class="q-num">32</span>
+            <span class="q-text">面对重要事务，我更愿意自己掌控方向</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q32" value="1" required>1</label>
+                <label><input type="radio" name="q32" value="2">2</label>
+                <label><input type="radio" name="q32" value="3">3</label>
+                <label><input type="radio" name="q32" value="4">4</label>
+                <label><input type="radio" name="q32" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q33">
+            <span class="q-num">33</span>
+            <span class="q-text">我待人接物比较友善，不喜欢与人起冲突</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q33" value="1" required>1</label>
+                <label><input type="radio" name="q33" value="2">2</label>
+                <label><input type="radio" name="q33" value="3">3</label>
+                <label><input type="radio" name="q33" value="4">4</label>
+                <label><input type="radio" name="q33" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q34">
+            <span class="q-num">34</span>
+            <span class="q-text">无论遇到什么困难，我都能保持乐观积极的心态</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q34" value="1" required>1</label>
+                <label><input type="radio" name="q34" value="2">2</label>
+                <label><input type="radio" name="q34" value="3">3</label>
+                <label><input type="radio" name="q34" value="4">4</label>
+                <label><input type="radio" name="q34" value="5">5</label>
+            </div>
+        </div>
+        <div class="q-item" id="q35">
+            <span class="q-num">35</span>
+            <span class="q-text">我说的话对身边的人有一定的影响力</span>
+            <div class="q-opts">
+                <label><input type="radio" name="q35" value="1" required>1</label>
+                <label><input type="radio" name="q35" value="2">2</label>
+                <label><input type="radio" name="q35" value="3">3</label>
+                <label><input type="radio" name="q35" value="4">4</label>
+                <label><input type="radio" name="q35" value="5">5</label>
+            </div>
+        </div></div>
+</div>
+
+<div class="submit-bar">
+    <div class="progress" id="progress">已答 0 / 35 题</div>
+    <button id="submitBtn" disabled onclick="submitForm()">提交答卷</button>
+</div>
+
+<div class="result" id="result">
+    <h2>提交成功！</h2>
+    <p>答卷文件已自动下载到您的手机。</p>
+    <p>请将下载的 CSV 文件发送给HR（微信转发即可）。</p>
+    <p style="color:#999;font-size:11px;margin-top:10px">如未自动下载，请检查浏览器是否阻止了弹窗。</p>
+</div>
+
+<script>
+let total = 35;
+// Track progress
+document.querySelectorAll('input[type=radio]').forEach(r => {
+    r.addEventListener('change', () => {
+        let answered = document.querySelectorAll('input[type=radio]:checked').length;
+        document.getElementById('progress').textContent = '已答 ' + answered + ' / ' + total + ' 题';
+        document.getElementById('submitBtn').disabled = (answered < total || !document.getElementById('userName').value);
+    });
+});
+document.getElementById('userName').addEventListener('input', function() {
+    let answered = document.querySelectorAll('input[type=radio]:checked').length;
+    document.getElementById('submitBtn').disabled = (answered < total || !this.value);
+});
+
+function submitForm() {
+    let name = document.getElementById('userName').value;
+    let data = {name: name, role: document.getElementById('userRole').value, answers: []};
+    for (let i = 1; i <= total; i++) {
+        let r = document.querySelector('input[name="q' + i + '"]:checked');
+        data.answers.push(r ? parseInt(r.value) : 0);
+    }
+    // Build Excel-compatible CSV
+    let csv = '序号,得分\n';
+    for (let i = 0; i < data.answers.length; i++) {
+        csv += (i+1) + ',' + data.answers[i] + '\n';
+    }
+    // Trigger download
+    let blob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8'});
+    let url = URL.createObjectURL(blob);
+    let a = document.createElement('a'); a.href = url; a.download = name + '_测评数据.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('submitBtn').textContent = '已提交(文件已下载)';
+    document.getElementById('submitBtn').disabled = true;
+    window.scrollTo(0, 0);
+}
+</script>
+</body></html>
